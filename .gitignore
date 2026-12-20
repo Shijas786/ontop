@@ -5,3 +5,4 @@ out/
 dist/
 broadcast/
 *.log
+demo.local.json
