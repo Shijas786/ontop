@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { verify } from '../web/verify.js'
+import { verify, tryPayCut } from '../web/verify.js'
 import deployment from '../web/bsc.json' with { type: 'json' }
 
 for (const [i, example] of deployment.jobs.entries()) {
@@ -12,3 +12,4 @@ await assert.rejects(
   /does not match/,
 )
 console.log('Mismatched transaction rejected.')
+console.log('Replacement offer blocked', await tryPayCut(process.env.RPC))

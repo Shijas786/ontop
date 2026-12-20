@@ -12,6 +12,7 @@ import {
   parseUnits,
 } from 'ethers'
 import { web } from '@zama-fhe/sdk/web'
+import { practice } from './practice.js'
 import {
   client,
   encrypt,
@@ -23,8 +24,8 @@ import {
   stages,
 } from './protocol.js'
 import { bytecode, deployedBytecode } from '../out/OnTop.sol/OnTop.json'
-import abi from './abi.json'
-import data from './bsc.json'
+import abi from './abi.json' with { type: 'json' }
+import data from './bsc.json' with { type: 'json' }
 
 const field = (key, title, placeholder = '0.00') =>
   `<label for="${key}">${title}</label><input autocomplete="off" id="${key}" placeholder="${placeholder}">`
@@ -94,16 +95,35 @@ export function workspace(panel) {
     version++
     sdk?.dispose()
     sdk = null
-    page(`<h2>Run a delivery</h2><p>Use separate test wallets for the cooperative, platform, courier and customer. Each signer needs tBNB. No real assets.</p>
-    <p>Open an existing job or deploy a fresh escrow as the cooperative. Share the delivery link with the other three signers.</p>
-    ${wallet ? action('connect', 'Connect wallet', true) : '<p>No injected wallet found. Open this site in a browser with an EVM wallet.</p>'}
-    <p>Just checking a result? Close this window and select Verify on BSC. No wallet needed.</p>`)
+    page(`<h2>Run a delivery</h2><p><b>One wallet · Practice</b><br>Set the policy, fund an offer, accept as courier and tip as customer. Two BSC testnet transactions. No token approvals.</p>
+    <p><b>Four wallets · Independent escrow</b><br>Use a different signer for each role. Only authorized wallets can reveal private amounts.</p>
+    ${wallet ? action('connect', 'Connect on BSC testnet', true) : '<p>No injected wallet found. Open in an EVM wallet browser or install <a href="https://metamask.io/download/" target="_blank" rel="noopener">MetaMask ↗</a>.</p>'}
+    <p>Use a test wallet with tBNB for gas. No real assets. To try a pay cut without a wallet, choose Play the platform on the home screen.</p>`)
     on('connect', connect)
   }
   async function connect() {
     await wallet.request({ method: 'eth_requestAccounts' })
     if (Number(await wallet.request({ method: 'eth_chainId' })) !== 97) {
-      await wallet.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x61' }] })
+      try {
+        await wallet.request({
+          method: 'wallet_switchEthereumChain',
+          params: [{ chainId: '0x61' }],
+        })
+      } catch (error) {
+        if (error.code !== 4902) throw error
+        await wallet.request({
+          method: 'wallet_addEthereumChain',
+          params: [
+            {
+              chainId: '0x61',
+              chainName: 'BNB Smart Chain Testnet',
+              nativeCurrency: { name: 'Test BNB', symbol: 'tBNB', decimals: 18 },
+              rpcUrls: ['https://bsc-testnet.bnbchain.org'],
+              blockExplorerUrls: [explorer],
+            },
+          ],
+        })
+      }
     }
     provider = new BrowserProvider(wallet)
     if ((await provider.getNetwork()).chainId !== 97n) throw Error('Select BSC testnet (97).')
@@ -117,12 +137,31 @@ export function workspace(panel) {
   }
   function home() {
     page(`<h2>Delivery desk</h2><code>${user}</code>
-    <p>New cooperative? Deploy a fresh, independent OnTop contract from this wallet.</p>
-    ${action('deploy', 'Deploy new escrow', true)}
+    <p>One signer, all four roles. Try a low offer or a tip that exceeds the available balance.</p>
+    ${action('solo', 'Practice with one wallet →', true)}
+    <h3>Independent escrow · Four signers</h3>
+    <p>Deploy as the cooperative, or open a shared delivery.</p>
+    ${action('deploy', 'Deploy new escrow')}
     <h3>Existing delivery</h3><p></p>
     ${field('contract', 'Escrow address', '0x…')}${field('id', 'Delivery ID', '0x…')}
     ${action('open', 'Look up')}${action('example', 'Load example')}
     <p>Only authorized wallets can decrypt amounts. This site checks the contract code before enabling actions.</p>`)
+    on('solo', () => {
+      const epoch = version
+      return practice({
+        signer,
+        user,
+        sdk,
+        page,
+        on,
+        set,
+        find,
+        home,
+        current: () => active && epoch === version,
+        action,
+        link,
+      })
+    })
     on('open', () => load(value('contract'), value('id')))
     on('example', () => load(data.address, data.jobs[0].id))
     on('deploy', async () => {
@@ -208,6 +247,12 @@ export function workspace(panel) {
       set('Delivery link copied.')
     })
     on('decrypt', async () => {
+      if (find('private').textContent) {
+        find('private').textContent = ''
+        find('decrypt').textContent = 'Read my amounts'
+        set('')
+        return
+      }
       set('Sign the private decryption permit in your wallet.')
       const epoch = version
       const values = await privateAmounts(sdk, contract.target, j, allowed[who])
@@ -215,6 +260,7 @@ export function workspace(panel) {
       find('private').textContent = Object.entries(values)
         .map(([k, v]) => k + ': ' + money(v))
         .join(' · ')
+      find('decrypt').textContent = 'Hide amounts'
       set('')
     })
     async function send(promise) {

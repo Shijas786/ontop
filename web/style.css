@@ -123,6 +123,14 @@ svg:not(.streets, h1 svg) {
 #wallet span {
   margin-left: 6px;
 }
+#challenge {
+  display: block;
+  margin: 14px auto 0;
+  color: var(--purple);
+}
+#challenge:hover {
+  text-decoration: underline;
+}
 main {
   flex: 1;
   display: grid;
@@ -497,6 +505,23 @@ code {
 }
 #panel button {
   margin: 6px 0 10px;
+}
+.progress {
+  display: flex;
+  gap: 4px;
+}
+.progress span {
+  flex: 1;
+  padding-top: 6px;
+  font-size: 11px;
+  text-align: center;
+  color: #716488;
+  border-top: 4px solid var(--line);
+}
+.progress .done {
+  border-color: var(--purple);
+  color: var(--purple);
+  font-weight: 700;
 }
 #panel button:not(.primary) {
   border: 1px solid var(--line);

@@ -1,8 +1,8 @@
 import '@fontsource-variable/plus-jakarta-sans'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import './style.css'
-import data from './bsc.json'
-import { verify } from './verify.js'
+import data from './bsc.json' with { type: 'json' }
+import { verify, tryPayCut } from './verify.js'
 
 const $ = (selector) => document.querySelector(selector)
 const paper = $('#paper'),
@@ -161,6 +161,35 @@ $('#why').onclick = () =>
 <h3>3. Reveal the verdict</h3><p>Public escrow would expose pay. Here the chain reveals eligibility and the result, plus addresses and timing. The courier can infer the tip. The customer cannot read the payout.</p>
 <p>OnTop cannot police off-platform cuts, job classification, or legal wage compliance. These are real testnet jobs with fictional amounts, not wages.</p>`)
 const explorer = (hash) => 'https://testnet.bscscan.com/tx/' + hash
+$('#challenge').onclick = () => {
+  const seq = show(`<label>Play the platform · BSC testnet</label>
+    <h2>Can you pocket the tip?</h2>
+    <p>The courier accepted $14 on order 0841. You expect a $3 tip. Try replacing the offer with $11 before the customer pays.</p>
+    <div class="line amount"><span>Original offer</span><b>$14.00</b></div>
+    <div class="line amount"><span>Replacement</span><b>$11.00</b></div>
+    <button class="primary" id="cut">Try cutting pay by $3 →</button>
+    <div role="status" id="check">Read-only simulation. No signature, gas or funds needed.</div>
+    <p>We call the deployed escrow as the platform at the <a target="_blank" rel="noopener" href="${explorer(data.jobs[0].accept)}">acceptance block ↗</a>, using the encrypted input from the <a target="_blank" rel="noopener" href="${explorer(data.jobs[2].offer)}">low offer ↗</a>. Amounts are disclosed examples.</p>`)
+  $('#cut').onclick = async () => {
+    const button = $('#cut')
+    button.disabled = true
+    $('#check').textContent = 'Checking the accepted order on BSC…'
+    try {
+      const { block, reason } = await tryPayCut()
+      if (seq !== version) return
+      $('#check').className = 'ok'
+      $('#check').innerHTML =
+        `<b>Pay cut blocked</b><br>The $14 offer stays locked. After acceptance, even the platform cannot replace it.<code>${reason} · Block ${block}</code>`
+      button.hidden = true
+      tone([523, 659, 784])
+    } catch {
+      if (seq !== version) return
+      $('#check').textContent =
+        'Could not confirm the result. Retry with an archive RPC using the independent verifier.'
+      button.disabled = false
+    }
+  }
+}
 $('#verify').onclick = async () => {
   const job = data.jobs[index]
   const names = {
