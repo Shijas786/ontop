@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f3f0ff" />
+    <meta
+      name="description"
+      content="Verify a delivery tip without publishing courier pay. Live Zama FHE receipts on BSC testnet."
+    />
+    <link rel="icon" href="./web/mark.svg" />
+    <title>OnTop — A receipt for your tip, not their salary.</title>
+  </head>
+  <body>
+    <header>
+      <a href="./" class="logo"><img src="./web/mark.svg" alt="" />OnTop</a>
+      <nav>
+        <button id="why">How it works</button>
+        <button id="sound" aria-label="Turn sound on" aria-pressed="false"></button>
+        <button id="wallet">Live workspace <span>↗</span></button>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div class="network"><i></i>BSC Testnet <em> / </em> Zama FHE</div>
+        <h1>
+          Was your tip<br />really
+          <span
+            >extra?<svg viewBox="0 0 240 22"><path d="M4 17Q86 -2 236 7Q154 6 91 17" /></svg
+          ></span>
+        </h1>
+        <p>
+          Prove your tip added to the courier’s pay<br class="wide" />
+          without revealing what they earned.
+        </p>
+        <div class="art">
+          <svg viewBox="0 0 500 263" class="streets" aria-hidden="true">
+            <circle cx="221" cy="136" r="124" fill="#dfd6ff" />
+            <path
+              d="M9 222Q14 97 112 98T234 153T410 74"
+              stroke="#9b82e4"
+              stroke-width="2"
+              fill="none"
+              stroke-dasharray="6 6"
+            />
+            <g transform="translate(395 25)" stroke="#211631" stroke-width="3">
+              <path fill="#ff6437" d="M1 17a18 18 0 1 1 36 0q0 12-18 34Q1 29 1 17Z" />
+              <circle cx="19" cy="17" r="6" fill="#fff" />
+            </g>
+            <path
+              d="m78 41 4 11 12 4-12 4-4 12-4-12-12-4 12-4zM432 144l3 7 8 3-8 3-3 9-3-9-8-3 8-3Z"
+              fill="#673ee7"
+            />
+          </svg>
+          <img src="./web/rider.webp" alt="A bicycle courier racing across town" />
+        </div>
+      </section>
+      <section class="play" aria-label="Receipt examples">
+        <div class="tabs" id="cases" aria-label="Delivery">
+          <button>Full tip</button><button>Failed tip</button><button>Low offer</button>
+        </div>
+        <article id="paper">
+          <div class="line serial">
+            <span id="job"></span><span class="dots">• • •</span><span>Testnet replay</span>
+          </div>
+          <div class="tabs" id="roles" aria-label="View as">
+            <button>Courier</button><button>Customer</button><button>Public</button>
+          </div>
+          <div id="body" aria-live="polite"></div>
+          <button class="primary" id="verify">Verify on BSC <span>→</span></button>
+          <div class="line ticket">
+            <div id="bars"></div>
+            <span id="stamp"></span>
+          </div>
+        </article>
+        <small>Example amounts disclosed for this walkthrough only.</small>
+      </section>
+    </main>
+    <footer>
+      <span>Confidential payments · cUSDCMock</span>
+      <div>
+        <a href="https://github.com/Shijas786/ontop" target="_blank" rel="noopener">Source ↗</a>
+        <a
+          href="https://testnet.bscscan.com/address/0x338f71f422e5e96DE501df8D4616D80c031091d9#code"
+          target="_blank"
+          rel="noopener"
+          >Contract ↗</a
+        >
+      </div>
+    </footer>
+    <dialog>
+      <button id="close" aria-label="Close">×</button>
+      <div id="panel"></div>
+    </dialog>
+    <script type="module" src="./web/main.js"></script>
+  </body>
+</html>
