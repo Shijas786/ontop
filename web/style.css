@@ -379,6 +379,9 @@ h2 {
 .negative svg {
   background: #cf5326;
 }
+.primary[hidden] {
+  display: none;
+}
 .primary {
   display: block;
   background: var(--purple);

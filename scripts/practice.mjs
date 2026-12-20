@@ -37,7 +37,10 @@ async function run() {
     const j = await c.rounds(wallet.address)
     const [valid, proof] = await reveal(sdk, j.eligible)
     assert.equal(valid, quote >= 12)
-    if (!valid) continue
+    if (!valid) {
+      console.log('Below-floor offer rejected')
+      continue
+    }
     const pay = await c.acceptAndTip(
       ...(await encrypt(sdk, target, wallet.address, 3)),
       proof,
@@ -77,7 +80,9 @@ run()
     )
     process.exitCode = 1
   })
-  .finally(() => {
-    sdk.dispose()
+  .finally(async () => {
+    await sdk.dispose()
     p.destroy()
+    // The Node relayer may leave worker threads alive after disposal.
+    process.exit(process.exitCode ?? 0)
   })
