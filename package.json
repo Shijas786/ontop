@@ -1,0 +1,25 @@
+{
+  "name": "ontop",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "npm run forge -- test",
+    "forge": "node node_modules/@foundry-rs/forge/bin.mjs",
+    "build": "npm run forge -- build --skip test && vite build --base=./",
+    "dev": "vite"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@fhevm/solidity": "0.14.9",
+    "@openzeppelin/contracts": "5.6.1",
+    "@zama-fhe/sdk": "3.9.2",
+    "ethers": "6.18.0"
+  },
+  "devDependencies": {
+    "@fhevm/forge": "0.14.2",
+    "@foundry-rs/forge": "1.5.1",
+    "forge-std": "github:foundry-rs/forge-std#v1.11.0",
+    "vite": "7.3.8"
+  },
+  "type": "module",
+  "private": true
+}
